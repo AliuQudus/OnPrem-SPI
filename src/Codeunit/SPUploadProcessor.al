@@ -18,6 +18,8 @@ codeunit 50101 "SP Upload Processor"
             exit;
         if not Setup.Enabled then
             exit;
+        if Rec."SharePoint Url" <> '' then
+            exit;
         QueueAttachment(Rec);
     end;
 
