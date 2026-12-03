@@ -1,0 +1,16 @@
+# Ignore .app files
+*.app
+
+# Ignore .cache files
+*.alcache
+*.altestrunner
+
+# Ignore launch.json specifically
+.vscode/launch.json
+
+#App.Json
+/app.json
+/launch.json
+
+#App.Json
+.vscode/rad.json
