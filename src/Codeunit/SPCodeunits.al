@@ -1,5 +1,7 @@
 codeunit 50100 "SP Graph Mgt"
 {
+    Permissions = tabledata "SP Integration Setup" = R;
+
     var
         SecretKeyTok: Label 'SPIntClientSecret', Locked = true;
         TokenUrlTxt: Label 'https://login.microsoftonline.com/%1/oauth2/v2.0/token', Locked = true;
@@ -140,4 +142,5 @@ codeunit 50100 "SP Graph Mgt"
             end;
         exit(Result);
     end;
+
 }
