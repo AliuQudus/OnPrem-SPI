@@ -1,12 +1,17 @@
 codeunit 50101 "SP Upload Processor"
 {
     TableNo = "Job Queue Entry";
+    Permissions =
+        tabledata "SP Integration Setup" = R,
+        tabledata "SP Upload Log" = RIM,
+        tabledata "Document Attachment" = RM;
 
     trigger OnRun()
     begin
         ProcessPending();
     end;
 
+    // Only queues a log entry; the upload itself runs from the job queue so users never wait on HTTP.
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", OnAfterInsertEvent, '', false, false)]
     local procedure OnAfterInsertAttachment(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
     var
@@ -20,6 +25,7 @@ codeunit 50101 "SP Upload Processor"
             exit;
         if Rec."SharePoint Url" <> '' then
             exit;
+
         QueueAttachment(Rec);
     end;
 
@@ -77,11 +83,9 @@ codeunit 50101 "SP Upload Processor"
         if Log.FindSet(true) then
             repeat
                 Log.Attempts += 1;
-
-                if TryUpload(Log) then begin
-                    Log.Status := Log.Status::Uploaded;
-                    SaveLinkOnAttachment(Log);
-                end else begin
+                if TryUpload(Log) then
+                    Log.Status := Log.Status::Uploaded
+                else begin
                     Log."Error Message" := CopyStr(GetLastErrorText(), 1, MaxStrLen(Log."Error Message"));
                     if Log.Attempts >= 5 then
                         Log.Status := Log.Status::Error;
@@ -89,16 +93,6 @@ codeunit 50101 "SP Upload Processor"
                 Log.Modify();
                 Commit();
             until Log.Next() = 0;
-    end;
-
-    local procedure SaveLinkOnAttachment(Log: Record "SP Upload Log")
-    var
-        DocAttachment: Record "Document Attachment";
-    begin
-        if not DocAttachment.Get(Log."Table ID", Log."Document No.", Log."Document Type", Log."Line No.", Log."Attachment ID") then
-            exit;
-        DocAttachment."SharePoint Url" := Log."SharePoint Url";
-        DocAttachment.Modify();
     end;
 
     [TryFunction]
@@ -128,4 +122,5 @@ codeunit 50101 "SP Upload Processor"
             GraphMgt.UploadFile(Log."File Name", FolderPath, InS, TempBlob.Length()),
             1, MaxStrLen(Log."SharePoint Url"));
     end;
+
 }
