@@ -15,8 +15,16 @@ page 50100 "SP Integration Setup"
             group(General)
             {
                 field(Enabled; Rec.Enabled) { ApplicationArea = All; }
-                field("Tenant Id"; Rec."Tenant Id") { ApplicationArea = All; }
-                field("Client Id"; Rec."Client Id") { ApplicationArea = All; }
+                field("Tenant Id"; Rec."Tenant Id")
+                {
+                    ApplicationArea = All;
+                    ExtendedDatatype = Masked;
+                }
+                field("Client Id"; Rec."Client Id")
+                {
+                    ApplicationArea = All;
+                    ExtendedDatatype = Masked;
+                }
                 field(ClientSecretField; ClientSecret)
                 {
                     ApplicationArea = All;
@@ -85,6 +93,14 @@ page 50100 "SP Integration Setup"
                 Image = Log;
                 RunObject = page "SP Upload Log";
             }
+        }
+
+        area(Promoted)
+        {
+            actionref(TestConnection_Promoted; TestConnection) { }
+            actionref(QueueExisting_Promoted; QueueExisting) { }
+            actionref(ProcessNow_Promoted; ProcessNow) { }
+            actionref(ViewLog_Promoted; ViewLog) { }
         }
     }
 
