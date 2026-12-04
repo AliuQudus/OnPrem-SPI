@@ -1,14 +1,29 @@
-permissionset 50100 OnPremSPI
+permissionset 50100 "SP INTEGRATION ADMIN"
 {
+    Access = Public;
     Assignable = true;
-    Caption = 'OnPremSPI', MaxLength = 30;
+    Caption = 'SharePoint Integration - Administrator';
+
     Permissions =
-        table "SP Upload Log" = X,
-        tabledata "SP Upload Log" = RMID,
+        tabledata "SP Integration Setup" = RIMD,
+        tabledata "SP Upload Log" = RIMD,
+        tabledata "Document Attachment" = RM,
         table "SP Integration Setup" = X,
-        tabledata "SP Integration Setup" = RMID,
-        page "SP Upload Log" = X,
+        table "SP Upload Log" = X,
         page "SP Integration Setup" = X,
+        page "SP Upload Log" = X,
         codeunit "SP Graph Mgt" = X,
         codeunit "SP Upload Processor" = X;
+}
+
+permissionset 50101 "SP INTEGRATION VIEW"
+{
+    Access = Public;
+    Assignable = true;
+    Caption = 'SharePoint Integration - View Log';
+
+    Permissions =
+        tabledata "SP Upload Log" = R,
+        table "SP Upload Log" = X,
+        page "SP Upload Log" = X;
 }
