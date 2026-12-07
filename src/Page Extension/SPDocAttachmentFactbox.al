@@ -7,7 +7,7 @@ pageextension 50100 "SP Doc. Attachment Factbox" extends "Doc. Attachment List F
             field(SharePointLink; LinkCaption)
             {
                 ApplicationArea = All;
-                Caption = 'SharePoint';
+                Caption = 'SharePoint Link';
                 Editable = false;
                 Style = StandardAccent;
                 ToolTip = 'Opens the document in SharePoint.';
