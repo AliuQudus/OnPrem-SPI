@@ -93,11 +93,26 @@ page 50100 "SP Integration Setup"
                 Image = Log;
                 RunObject = page "SP Upload Log";
             }
+            action(BackfillLinks)
+            {
+                Caption = 'Backfill Links';
+                ApplicationArea = All;
+                Image = UpdateDescription;
+                visible = false;
+
+                trigger OnAction()
+                var
+                    Processor: Codeunit "SP Upload Processor";
+                begin
+                    Processor.BackfillLinks();
+                    Message('Links updated.');
+                end;
+            }
         }
 
         area(Promoted)
         {
-            actionref(TestConnection_Promoted; TestConnection) { }
+            actionref(TestConnection_Promote; TestConnection) { }
             actionref(QueueExisting_Promoted; QueueExisting) { }
             actionref(ProcessNow_Promoted; ProcessNow) { }
             actionref(ViewLog_Promoted; ViewLog) { }

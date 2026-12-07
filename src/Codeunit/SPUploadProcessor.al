@@ -22,8 +22,6 @@ codeunit 50101 "SP Upload Processor"
             exit;
         if not Setup.Enabled then
             exit;
-        if Rec."SharePoint Url" <> '' then
-            exit;
 
         QueueAttachment(Rec);
     end;
@@ -82,9 +80,10 @@ codeunit 50101 "SP Upload Processor"
         if Log.FindSet(true) then
             repeat
                 Log.Attempts += 1;
-                if TryUpload(Log) then
-                    Log.Status := Log.Status::Uploaded
-                else begin
+                if TryUpload(Log) then begin
+                    Log.Status := Log.Status::Uploaded;
+                    SaveLinkOnAttachment(Log);
+                end else begin
                     Log."Error Message" := CopyStr(GetLastErrorText(), 1, MaxStrLen(Log."Error Message"));
                     if Log.Attempts >= 5 then
                         Log.Status := Log.Status::Error;
@@ -92,6 +91,29 @@ codeunit 50101 "SP Upload Processor"
                 Log.Modify();
                 Commit();
             until Log.Next() = 0;
+    end;
+
+    // Fills in the link for files that were uploaded before the link was being saved.
+    procedure BackfillLinks()
+    var
+        Log: Record "SP Upload Log";
+    begin
+        Log.SetRange(Status, Log.Status::Uploaded);
+        Log.SetFilter("SharePoint Url", '<>%1', '');
+        if Log.FindSet() then
+            repeat
+                SaveLinkOnAttachment(Log);
+            until Log.Next() = 0;
+    end;
+
+    local procedure SaveLinkOnAttachment(Log: Record "SP Upload Log")
+    var
+        DocAttachment: Record "Document Attachment";
+    begin
+        if not DocAttachment.Get(Log."Table ID", Log."Document No.", Log."Document Type", Log."Line No.", Log."Attachment ID") then
+            exit;
+        DocAttachment."SharePoint Url" := Log."SharePoint Url";
+        DocAttachment.Modify();
     end;
 
     [TryFunction]
@@ -121,5 +143,4 @@ codeunit 50101 "SP Upload Processor"
             GraphMgt.UploadFile(Log."File Name", FolderPath, InS, TempBlob.Length()),
             1, MaxStrLen(Log."SharePoint Url"));
     end;
-
 }

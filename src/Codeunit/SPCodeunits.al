@@ -92,7 +92,7 @@ codeunit 50100 "SP Graph Mgt"
     begin
         MaxSimpleUploadBytes := 4 * 1024 * 1024;
         if FileSize > MaxSimpleUploadBytes then
-            Error('%1 is larger than 4 MB. Kindly reduce the size or upload a different document.', FileName);
+            Error('%1 is larger than 4 MB. Upload sessions are not implemented yet.', FileName);
 
         Setup.Get();
         Setup.TestField("Drive Id");
@@ -142,5 +142,4 @@ codeunit 50100 "SP Graph Mgt"
             end;
         exit(Result);
     end;
-
 }
