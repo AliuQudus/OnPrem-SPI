@@ -11,7 +11,6 @@ codeunit 50101 "SP Upload Processor"
         ProcessPending();
     end;
 
-    // Only queues a log entry; the upload itself runs from the job queue so users never wait on HTTP.
     [EventSubscriber(ObjectType::Table, Database::"Document Attachment", OnAfterInsertEvent, '', false, false)]
     local procedure OnAfterInsertAttachment(var Rec: Record "Document Attachment"; RunTrigger: Boolean)
     var
